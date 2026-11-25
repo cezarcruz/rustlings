@@ -1,3 +1,5 @@
+use crate::Message::{ChangeColor, Echo, Move, Quit, Resize};
+
 struct Point {
     x: u64,
     y: u64,
@@ -46,6 +48,13 @@ impl State {
     fn process(&mut self, message: Message) {
         // TODO: Create a match expression to process the different message
         // variants using the methods defined above.
+        match message {
+            Move(p) => self.move_position(p),
+            Resize { width, height } => self.resize(width, height),
+            Echo(s) => self.echo(s),
+            ChangeColor(red, green, blue) => self.change_color(red, green, blue),
+            Quit => self.quit(),
+        }
     }
 }
 
