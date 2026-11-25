@@ -1,14 +1,14 @@
-// A list of scores (one per line) of a soccer match is given. Each line is of
-// the form "<team_1_name>,<team_2_name>,<team_1_goals>,<team_2_goals>"
-// Example: "England,France,4,2" (England scored 4 goals, France 2).
+// É fornecida uma lista de placares (um por linha) de partidas de futebol. Cada linha tem
+// o formato "<nome_time_1>,<nome_time_2>,<gols_time_1>,<gols_time_2>"
+// Exemplo: "England,France,4,2" (Inglaterra marcou 4 gols, França 2).
 //
-// You have to build a scores table containing the name of the team, the total
-// number of goals the team scored, and the total number of goals the team
-// conceded.
+// Você deve construir uma tabela de placares contendo o nome do time, o número
+// total de gols que o time marcou e o número total de gols que o time
+// sofreu.
 
 use std::collections::HashMap;
 
-// A structure to store the goal details of a team.
+// Uma estrutura (struct) para armazenar os detalhes de gols de um time.
 #[derive(Default)]
 struct TeamScores {
     goals_scored: u8,
@@ -16,28 +16,36 @@ struct TeamScores {
 }
 
 fn build_scores_table(results: &str) -> HashMap<&str, TeamScores> {
-    // The name of the team is the key and its associated struct is the value.
+    // O nome do time é a chave e a struct associada a ele é o valor.
     let mut scores = HashMap::<&str, TeamScores>::new();
 
     for line in results.lines() {
         let mut split_iterator = line.split(',');
-        // NOTE: We use `unwrap` because we didn't deal with error handling yet.
+        // NOTA: Usamos `unwrap` porque ainda não lidamos com tratamento de erros.
         let team_1_name = split_iterator.next().unwrap();
         let team_2_name = split_iterator.next().unwrap();
         let team_1_score: u8 = split_iterator.next().unwrap().parse().unwrap();
         let team_2_score: u8 = split_iterator.next().unwrap().parse().unwrap();
 
-        // TODO: Populate the scores table with the extracted details.
-        // Keep in mind that goals scored by team 1 will be the number of goals
-        // conceded by team 2. Similarly, goals scored by team 2 will be the
-        // number of goals conceded by team 1.
+        // TODO: Preencha a tabela de placares com os detalhes extraídos.
+        // Tenha em mente que os gols marcados pelo time 1 serão o número de gols
+        // sofridos pelo time 2. Da mesma forma, os gols marcados pelo time 2 serão o
+        // número de gols sofridos pelo time 1.
+
+        let team_1 = scores.entry(team_1_name).or_default();
+        team_1.goals_scored += team_1_score;
+        team_1.goals_conceded += team_2_score;
+
+        let team_2 = scores.entry(team_2_name).or_default();
+        team_2.goals_scored += team_2_score;
+        team_2.goals_conceded += team_1_score;
     }
 
     scores
 }
 
 fn main() {
-    // You can optionally experiment here.
+    // Você pode fazer testes/experimentos aqui, se quiser.
 }
 
 #[cfg(test)]
@@ -54,9 +62,11 @@ England,Spain,1,0";
     fn build_scores() {
         let scores = build_scores_table(RESULTS);
 
-        assert!(["England", "France", "Germany", "Italy", "Poland", "Spain"]
-            .into_iter()
-            .all(|team_name| scores.contains_key(team_name)));
+        assert!(
+            ["England", "France", "Germany", "Italy", "Poland", "Spain"]
+                .into_iter()
+                .all(|team_name| scores.contains_key(team_name))
+        );
     }
 
     #[test]
