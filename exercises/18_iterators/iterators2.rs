@@ -7,7 +7,7 @@ fn capitalize_first(input: &str) -> String {
     let mut chars = input.chars();
     match chars.next() {
         None => String::new(),
-        Some(first) => first.to_string().to_uppercase(),
+        Some(first) => first.to_string().to_uppercase() + chars.as_str(),
     }
 }
 
